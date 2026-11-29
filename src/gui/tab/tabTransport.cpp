@@ -79,8 +79,12 @@ std::unique_ptr<TransportData> TabTransport::getData()
 
 void TabTransport::getWidgetValues(std::map<std::string, std::string>& values) const
 {
-    values.emplace(KEY_TRANSPORT_PORT_SRC, portSrc->text().toStdString());
-    values.emplace(KEY_TRANSPORT_PORT_DST, portDst->text().toStdString());
+    if (!portSrc->text().isEmpty()) {
+        values.emplace(KEY_TRANSPORT_PORT_SRC, portSrc->text().toStdString());
+    }
+    if (!portDst->text().isEmpty()) {
+        values.emplace(KEY_TRANSPORT_PORT_DST, portDst->text().toStdString());
+    }
 }
 
 

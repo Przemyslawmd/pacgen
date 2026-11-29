@@ -40,16 +40,18 @@ void Controller::writePacket(const std::string& file)
     }
 
     const auto values = packetPanel.getWidgetValues();
-    ofs << KEY_MAC_SRC << " " << values->at(KEY_MAC_SRC) << END_LINE;
-    ofs << KEY_MAC_DST << " " << values->at(KEY_MAC_DST) << END_LINE;
-    ofs << KEY_ETH_TYPE << " " << values->at(KEY_ETH_TYPE) << END_LINE;
+    std::array<std::string_view, 8> keys =
+    {
+        KEY_LINK_MAC_SRC, KEY_LINK_MAC_DST, KEY_LINK_ETH_TYPE,
+        KEY_INTERNET_IP_SRC, KEY_INTERNET_IP_DST, KEY_INTERNET_TTL,
+        KEY_TRANSPORT_PORT_SRC, KEY_TRANSPORT_PORT_DST
+    };
 
-    ofs << KEY_IP_SRC << " " << values->at(KEY_IP_SRC) << END_LINE;
-    ofs << KEY_IP_DST << " " << values->at(KEY_IP_DST) << END_LINE;
-    ofs << KEY_TTL << " " << values->at(KEY_TTL) << END_LINE;
-
-    ofs << KEY_TRANSPORT_PORT_SRC << " " << values->at(KEY_TRANSPORT_PORT_SRC.data()) << END_LINE;
-    ofs << KEY_TRANSPORT_PORT_DST << " " << values->at(KEY_TRANSPORT_PORT_DST.data()) << END_LINE;
+    for (auto&& key : keys) {
+        if (values->contains(key.data())) {
+            ofs << key << " " << values->at(key.data()) << END_LINE;
+        }
+    }
     ofs.close();
 }
 

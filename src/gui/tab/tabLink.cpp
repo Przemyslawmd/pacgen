@@ -84,22 +84,26 @@ ErrorCode TabLink::validate() const
 
 void TabLink::getWidgetValues(std::map<std::string, std::string>& values) const
 {
-    values.emplace(KEY_MAC_SRC, macSrc->text().toStdString());
-    values.emplace(KEY_MAC_DST, macDst->text().toStdString());
-    values.emplace(KEY_ETH_TYPE, ethType->currentText().toStdString());
+    if (!macSrc->text().isEmpty()) {
+        values.emplace(KEY_LINK_MAC_SRC, macSrc->text().toStdString());
+    }
+    if (!macDst->text().isEmpty()) {
+        values.emplace(KEY_LINK_MAC_DST, macDst->text().toStdString());
+    }
+    values.emplace(KEY_LINK_ETH_TYPE, ethType->currentText().toStdString());
 }
 
 
 void TabLink::fillWidgetValues(const std::map<std::string, std::string>& values)
 {
-    if (values.contains(KEY_MAC_SRC)) {
-        macSrc->setText(values.at(KEY_MAC_SRC).data());
+    if (values.contains(KEY_LINK_MAC_SRC.data())) {
+        macSrc->setText(values.at(KEY_LINK_MAC_SRC.data()).data());
     }
-    if (!values.contains(KEY_MAC_DST)) {
-        macDst->setText(values.at(KEY_MAC_DST).data());
+    if (values.contains(KEY_LINK_MAC_DST.data())) {
+        macDst->setText(values.at(KEY_LINK_MAC_DST.data()).data());
     }
-    if (!values.contains(KEY_ETH_TYPE)) {
-        ethType->setCurrentText(values.at(KEY_ETH_TYPE).data());
+    if (values.contains(KEY_LINK_ETH_TYPE.data())) {
+        ethType->setCurrentText(values.at(KEY_LINK_ETH_TYPE.data()).data());
     }
 }
 

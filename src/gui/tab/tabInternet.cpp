@@ -157,22 +157,28 @@ ErrorCode TabInternet::validateV6() const
 
 void TabInternet::getWidgetValues(std::map<std::string, std::string>& values) const
 {
-    values.emplace(KEY_IP_SRC, ipSrc->text().toStdString());
-    values.emplace(KEY_IP_DST, ipDst->text().toStdString());
-    values.emplace(KEY_TTL, ttl->text().toStdString());
+    if (!ipSrc->text().isEmpty()) {
+        values.emplace(KEY_INTERNET_IP_SRC, ipSrc->text().toStdString());
+    }
+    if (!ipDst->text().isEmpty()) {
+        values.emplace(KEY_INTERNET_IP_DST, ipDst->text().toStdString());
+    }
+    if (!ttl->text().isEmpty()) {
+        values.emplace(KEY_INTERNET_TTL, ttl->text().toStdString());
+    }
 }
 
 
 void TabInternet::fillWidgetValues(const std::map<std::string, std::string>& values)
 {
-    if (values.contains(KEY_IP_SRC)) {
-        ipSrc->setText(values.at(KEY_IP_SRC).data());
+    if (values.contains(KEY_INTERNET_IP_SRC.data())) {
+        ipSrc->setText(values.at(KEY_INTERNET_IP_SRC.data()).data());
     }
-    if (values.contains(KEY_IP_DST)) {
-        ipDst->setText(values.at(KEY_IP_DST).data());
+    if (values.contains(KEY_INTERNET_IP_DST.data())) {
+        ipDst->setText(values.at(KEY_INTERNET_IP_DST.data()).data());
     }
-    if (values.contains(KEY_TTL)) {
-        ttl->setText(values.at(KEY_TTL).data());
+    if (values.contains(KEY_INTERNET_TTL.data())) {
+        ttl->setText(values.at(KEY_INTERNET_TTL.data()).data());
     }
 }
 

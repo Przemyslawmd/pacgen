@@ -8,9 +8,9 @@
 
 constexpr unsigned int MAC_BYTES = 6;
 
-constexpr std::string KEY_MAC_SRC = "MAC_SRC";
-constexpr std::string KEY_MAC_DST = "MAC_DST";
-constexpr std::string KEY_ETH_TYPE = "ETH_TYPE";
+constexpr std::string_view KEY_LINK_MAC_SRC = "MAC_SRC";
+constexpr std::string_view KEY_LINK_MAC_DST = "MAC_DST";
+constexpr std::string_view KEY_LINK_ETH_TYPE = "ETH_TYPE";
 
 
 enum class EthType
