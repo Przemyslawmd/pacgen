@@ -4,6 +4,8 @@
 #include <cstdint>
 
 
+constexpr unsigned int MAX_PORT = 65535;
+
 struct TransportLayer
 {
     virtual ~TransportLayer() = default;

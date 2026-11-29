@@ -7,6 +7,7 @@
 #include <QLabel>
 #include <QVBoxLayout>
 
+#include "errorStorage.h"
 #include "controlPanel.h"
 
 
@@ -60,5 +61,73 @@ void TabTransport::init()
     grid->addItem(spacer, 0, 2);
 
     layMain->addLayout(grid);
+}
+
+
+std::unique_ptr<TransportLayerTCP> TabTransport::getDataTCP()
+{
+    if (const ErrorCode error = validateTCP(); error != OK) {
+        ErrorStorage::putError(error);
+        return nullptr;
+    }
+    auto tcpData = std::make_unique<TransportLayerTCP>();
+    tcpData->portSrc = portSrc->text().toInt();
+    tcpData->portDst = portDst->text().toInt();
+    return tcpData;
+}
+
+
+std::unique_ptr<TransportLayerUDP> TabTransport::getDataUDP()
+{
+    if (const ErrorCode error = validateUDP(); error != OK) {
+        ErrorStorage::putError(error);
+        return nullptr;
+    }
+    auto udpData = std::make_unique<TransportLayerUDP>();
+    udpData->portSrc = portSrc->text().toInt();
+    udpData->portDst = portDst->text().toInt();
+    return udpData;
+
+}
+
+
+bool TabTransport::isTCP() const
+{
+    return radioTCP->isChecked();
+}
+
+
+ErrorCode TabTransport::validateTCP()
+{
+    if (!validatePorts()) {
+        return PAN_TRANSPORT_PORT;
+    }
+    return OK;
+}
+
+
+ErrorCode TabTransport::validateUDP()
+{
+    if (!validatePorts()){
+        return PAN_TRANSPORT_PORT;
+    }
+    return OK;
+}
+
+
+bool TabTransport::validatePorts()
+{
+    const auto checkPort = [](const std::string& port) -> bool
+    {
+        if (port.empty() || !std::ranges::all_of(port, [](const char c) { return std::isdigit(c); })) {
+            return false;
+        }
+        if (std::stoi(port) > MAX_PORT) {
+            return false;
+        }
+        return true;
+    };
+
+    return checkPort(portSrc->text().toStdString()) && checkPort(portDst->text().toStdString());
 }
 
