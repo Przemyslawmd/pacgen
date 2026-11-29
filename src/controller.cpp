@@ -19,13 +19,13 @@ void Controller::preparePacket() const
 {
     messagePanel.clear();
 
-    auto data = packetPanel.getPacketData();
-    if (!data.linkLayer || !data.internetLayer) {
+    decltype(auto) data = packetPanel.getPacketData();
+    if (!data.link || !data.internet) {
         ErrorCode error = ErrorStorage::getError();
         messagePanel.setMessage(ErrorDesc.at(error));
         return;
     }
-    auto [buf, size] = createPacket(*data.linkLayer, reinterpret_cast<InternetV4Layer&>(*data.internetLayer));
+    auto [buf, size] = createPacket(*data.link, reinterpret_cast<InternetV4Layer&>(*data.internet));
     sendPacket(buf.get(), size);
 }
 

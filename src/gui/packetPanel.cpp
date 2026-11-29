@@ -29,7 +29,14 @@ PacketData PacketPanel::getPacketData()
 {
     auto linkData = tabLink->getLinkLayerData();
     auto internetData = tabInternet->getInternetLayerData();
-    return { std::move(linkData), std::move(internetData) };
+    auto transportData = tabTransport->getData();
+
+    return
+    {
+        .link = std::move(linkData),
+        .internet = std::move(internetData),
+        .transport = std::move(transportData)
+    };
 }
 
 

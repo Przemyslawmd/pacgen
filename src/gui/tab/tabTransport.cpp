@@ -64,51 +64,22 @@ void TabTransport::init()
 }
 
 
-std::unique_ptr<TransportLayerTCP> TabTransport::getDataTCP()
+std::unique_ptr<TransportData> TabTransport::getData()
 {
-    if (const ErrorCode error = validateTCP(); error != OK) {
+    if (const ErrorCode error = validate(); error != OK) {
         ErrorStorage::putError(error);
         return nullptr;
     }
-    auto tcpData = std::make_unique<TransportLayerTCP>();
-    tcpData->portSrc = portSrc->text().toInt();
-    tcpData->portDst = portDst->text().toInt();
-    return tcpData;
+    auto data = std::make_unique<TransportData>();
+    data->portSrc = portSrc->text().toInt();
+    data->portDst = portDst->text().toInt();
+    return data;
 }
 
 
-std::unique_ptr<TransportLayerUDP> TabTransport::getDataUDP()
-{
-    if (const ErrorCode error = validateUDP(); error != OK) {
-        ErrorStorage::putError(error);
-        return nullptr;
-    }
-    auto udpData = std::make_unique<TransportLayerUDP>();
-    udpData->portSrc = portSrc->text().toInt();
-    udpData->portDst = portDst->text().toInt();
-    return udpData;
-
-}
-
-
-bool TabTransport::isTCP() const
-{
-    return radioTCP->isChecked();
-}
-
-
-ErrorCode TabTransport::validateTCP()
+ErrorCode TabTransport::validate()
 {
     if (!validatePorts()) {
-        return PAN_TRANSPORT_PORT;
-    }
-    return OK;
-}
-
-
-ErrorCode TabTransport::validateUDP()
-{
-    if (!validatePorts()){
         return PAN_TRANSPORT_PORT;
     }
     return OK;

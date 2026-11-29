@@ -17,11 +17,7 @@ public:
     TabTransport() = default;
 
     void init();
-
-    std::unique_ptr<TransportLayerTCP> getDataTCP();
-    std::unique_ptr<TransportLayerUDP> getDataUDP();
-
-    bool isTCP() const;
+    std::unique_ptr<TransportData> getData();
 
 private:
     QRadioButton* radioTCP;
@@ -30,8 +26,7 @@ private:
     QLineEdit* portSrc;
     QLineEdit* portDst;
 
-    ErrorCode validateTCP();
-    ErrorCode validateUDP();
+    ErrorCode validate();
     bool validatePorts();
 };
 
