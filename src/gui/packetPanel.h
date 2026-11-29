@@ -1,10 +1,10 @@
 
 #pragma once
 
-#include "tabLink.h"
-#include "tabInternet.h"
-#include "tabTransport.h"
 #include "defines/packetData.h"
+#include "tab/tabLink.h"
+#include "tab/tabInternet.h"
+#include "tab/tabTransport.h"
 
 
 class PacketPanel

@@ -8,7 +8,7 @@
 #include <QVBoxLayout>
 
 #include "errorStorage.h"
-#include "controlPanel.h"
+#include "../controlPanel.h"
 
 
 void TabTransport::init()

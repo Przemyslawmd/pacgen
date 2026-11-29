@@ -12,9 +12,9 @@ add_executable(
     gui/controlPanel.cpp
     gui/packetPanel.cpp
     gui/messagePanel.cpp
-    gui/tabLink.cpp
-    gui/tabInternet.cpp
-    gui/tabTransport.cpp
+    gui/tab/tabLink.cpp
+    gui/tab/tabInternet.cpp
+    gui/tab/tabTransport.cpp
 )
 
 target_include_directories(Pacgen PUBLIC "${PROJECT_BINARY_DIR}")

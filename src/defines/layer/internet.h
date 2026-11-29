@@ -2,8 +2,9 @@
 #pragma once
 
 #include <array>
-#include <map>
 #include <cstdint>
+#include <map>
+#include <optional>
 
 
 constexpr unsigned int IP_HDR_LEN_IN_WORDS_DEFAULT = 5;
