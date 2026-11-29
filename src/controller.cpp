@@ -19,13 +19,13 @@ void Controller::preparePacket() const
 {
     messagePanel.clear();
 
-    decltype(auto) data = packetPanel.getPacketData();
-    if (!data.link || !data.internet) {
-        ErrorCode error = ErrorStorage::getError();
+    auto data = packetPanel.getPacketData();
+    if (!data.link || !data.internet || !data.transport) {
+        const ErrorCode error = ErrorStorage::getError();
         messagePanel.setMessage(ErrorDesc.at(error));
         return;
     }
-    auto [buf, size] = createPacket(*data.link, reinterpret_cast<InternetV4Layer&>(*data.internet));
+    auto [buf, size] = createPacket(*data.link, reinterpret_cast<InternetV4Layer&>(*data.internet), *data.transport);
     sendPacket(buf.get(), size);
 }
 
@@ -47,6 +47,9 @@ void Controller::writePacket(const std::string& file)
     ofs << KEY_IP_SRC << " " << values->at(KEY_IP_SRC) << END_LINE;
     ofs << KEY_IP_DST << " " << values->at(KEY_IP_DST) << END_LINE;
     ofs << KEY_TTL << " " << values->at(KEY_TTL) << END_LINE;
+
+    ofs << KEY_TRANSPORT_PORT_SRC << " " << values->at(KEY_TRANSPORT_PORT_SRC.data()) << END_LINE;
+    ofs << KEY_TRANSPORT_PORT_DST << " " << values->at(KEY_TRANSPORT_PORT_DST.data()) << END_LINE;
     ofs.close();
 }
 
@@ -82,8 +85,6 @@ void Controller::readPacket(const std::string& file)
         values->insert_or_assign(key, val);
         std::advance(it, 2);
     }
-    if (ErrorCode code = packetPanel.fillWidgetValues(*values); code != OK) {
-        messagePanel.setMessage(ErrorDesc.at(code));
-    }
+    packetPanel.fillWidgetValues(*values);
 }
 

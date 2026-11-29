@@ -45,16 +45,15 @@ std::unique_ptr<std::map<std::string, std::string>> PacketPanel::getWidgetValues
     auto values = std::make_unique<std::map<std::string, std::string>>();
     tabLink->getWidgetValues(*values);
     tabInternet->getWidgetValues(*values);
+    tabTransport->getWidgetValues(*values);
     return values;
 }
 
 
-ErrorCode PacketPanel::fillWidgetValues(const std::map<std::string, std::string>& val)
+void PacketPanel::fillWidgetValues(const std::map<std::string, std::string>& val)
 {
-    ErrorCode code = tabLink->fillWidgetValues(val);
-    if (code != OK) {
-        return code;
-    }
-    return tabInternet->fillWidgetValues(val);
+    tabLink->fillWidgetValues(val);
+    tabInternet->fillWidgetValues(val);
+    tabTransport->fillWidgetValues(val);
 }
 

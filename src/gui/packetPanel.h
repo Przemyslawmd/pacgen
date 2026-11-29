@@ -17,7 +17,7 @@ public:
     PacketData getPacketData();
 
     std::unique_ptr<std::map<std::string, std::string>> getWidgetValues();
-    ErrorCode fillWidgetValues(const std::map<std::string, std::string>&);
+    void fillWidgetValues(const std::map<std::string, std::string>&);
 
 private:
     std::unique_ptr<TabLink> tabLink;

@@ -77,6 +77,24 @@ std::unique_ptr<TransportData> TabTransport::getData()
 }
 
 
+void TabTransport::getWidgetValues(std::map<std::string, std::string>& values) const
+{
+    values.emplace(KEY_TRANSPORT_PORT_SRC, portSrc->text().toStdString());
+    values.emplace(KEY_TRANSPORT_PORT_DST, portDst->text().toStdString());
+}
+
+
+void TabTransport::fillWidgetValues(const std::map<std::string, std::string>& values)
+{
+    if (values.contains(KEY_TRANSPORT_PORT_SRC.data())) {
+        portSrc->setText(values.at(KEY_TRANSPORT_PORT_SRC.data()).data());
+    }
+    if (values.contains(KEY_TRANSPORT_PORT_DST.data())) {
+        portDst->setText(values.at(KEY_TRANSPORT_PORT_DST.data()).data());
+    }
+}
+
+
 ErrorCode TabTransport::validate()
 {
     if (!validatePorts()) {

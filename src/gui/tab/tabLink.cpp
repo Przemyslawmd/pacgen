@@ -90,20 +90,16 @@ void TabLink::getWidgetValues(std::map<std::string, std::string>& values) const
 }
 
 
-ErrorCode TabLink::fillWidgetValues(const std::map<std::string, std::string>& values)
+void TabLink::fillWidgetValues(const std::map<std::string, std::string>& values)
 {
-    if (!values.contains(KEY_MAC_SRC)) {
-        return FILE_NO_MAC_STR;
+    if (values.contains(KEY_MAC_SRC)) {
+        macSrc->setText(values.at(KEY_MAC_SRC).data());
     }
     if (!values.contains(KEY_MAC_DST)) {
-        return FILE_NO_MAC_DST;
+        macDst->setText(values.at(KEY_MAC_DST).data());
     }
     if (!values.contains(KEY_ETH_TYPE)) {
-        return FILE_NO_ETH_TYPE;
+        ethType->setCurrentText(values.at(KEY_ETH_TYPE).data());
     }
-    macSrc->setText(values.at(KEY_MAC_SRC).data());
-    macDst->setText(values.at(KEY_MAC_DST).data());
-    ethType->setCurrentText(values.at(KEY_ETH_TYPE).data());
-    return OK;
 }
 
