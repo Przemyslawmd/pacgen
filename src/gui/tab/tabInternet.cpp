@@ -10,6 +10,7 @@
 #include <QVBoxLayout>
 
 #include "errorStorage.h"
+#include "tabUtils.h"
 
 
 void TabInternet::init()
@@ -171,14 +172,6 @@ void TabInternet::getWidgetValues(std::map<std::string, std::string>& values) co
 
 void TabInternet::fillWidgetValues(const std::map<std::string, std::string>& values)
 {
-    if (values.contains(KEY_INTERNET_IP_SRC.data())) {
-        ipSrc->setText(values.at(KEY_INTERNET_IP_SRC.data()).data());
-    }
-    if (values.contains(KEY_INTERNET_IP_DST.data())) {
-        ipDst->setText(values.at(KEY_INTERNET_IP_DST.data()).data());
-    }
-    if (values.contains(KEY_INTERNET_TTL.data())) {
-        ttl->setText(values.at(KEY_INTERNET_TTL.data()).data());
-    }
+    fillWidgets(values, {{ KEY_INTERNET_IP_SRC, ipSrc }, { KEY_INTERNET_IP_DST, ipDst }, { KEY_INTERNET_TTL, ttl }});
 }
 

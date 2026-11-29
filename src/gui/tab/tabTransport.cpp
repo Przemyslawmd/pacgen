@@ -7,8 +7,9 @@
 #include <QLabel>
 #include <QVBoxLayout>
 
+#include "tabUtils.h"
 #include "errorStorage.h"
-#include "../controlPanel.h"
+#include "gui/controlPanel.h"
 
 
 void TabTransport::init()
@@ -90,12 +91,7 @@ void TabTransport::getWidgetValues(std::map<std::string, std::string>& values) c
 
 void TabTransport::fillWidgetValues(const std::map<std::string, std::string>& values)
 {
-    if (values.contains(KEY_TRANSPORT_PORT_SRC.data())) {
-        portSrc->setText(values.at(KEY_TRANSPORT_PORT_SRC.data()).data());
-    }
-    if (values.contains(KEY_TRANSPORT_PORT_DST.data())) {
-        portDst->setText(values.at(KEY_TRANSPORT_PORT_DST.data()).data());
-    }
+    fillWidgets(values, {{ KEY_TRANSPORT_PORT_SRC, portSrc }, { KEY_TRANSPORT_PORT_DST, portDst }} );
 }
 
 

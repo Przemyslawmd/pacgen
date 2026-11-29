@@ -6,7 +6,7 @@
 #include <QWidget>
 
 #include "defines/errors.h"
-#include "../../defines/layer/link.h"
+#include "defines/layer/link.h"
 
 
 class TabLink : public QWidget

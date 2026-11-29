@@ -7,8 +7,9 @@
 #include <QLabel>
 #include <QVBoxLayout>
 
+#include "tabUtils.h"
 #include "errorStorage.h"
-#include "../../defines/layer/link.h"
+#include "defines/layer/link.h"
 #include "utils/hexToByte.h"
 
 
@@ -96,12 +97,7 @@ void TabLink::getWidgetValues(std::map<std::string, std::string>& values) const
 
 void TabLink::fillWidgetValues(const std::map<std::string, std::string>& values)
 {
-    if (values.contains(KEY_LINK_MAC_SRC.data())) {
-        macSrc->setText(values.at(KEY_LINK_MAC_SRC.data()).data());
-    }
-    if (values.contains(KEY_LINK_MAC_DST.data())) {
-        macDst->setText(values.at(KEY_LINK_MAC_DST.data()).data());
-    }
+    fillWidgets(values, {{ KEY_LINK_MAC_SRC, macSrc }, { KEY_LINK_MAC_DST, macDst }});
     if (values.contains(KEY_LINK_ETH_TYPE.data())) {
         ethType->setCurrentText(values.at(KEY_LINK_ETH_TYPE.data()).data());
     }
