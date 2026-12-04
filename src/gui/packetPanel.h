@@ -2,6 +2,7 @@
 #pragma once
 
 #include "defines/packetData.h"
+#include "tab/tabApp.h"
 #include "tab/tabLink.h"
 #include "tab/tabInternet.h"
 #include "tab/tabTransport.h"
@@ -23,5 +24,6 @@ private:
     std::unique_ptr<TabLink> tabLink;
     std::unique_ptr<TabInternet> tabInternet;
     std::unique_ptr<TabTransport> tabTransport;
+    std::unique_ptr<TabApp> tabApp;
 };
 

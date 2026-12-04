@@ -15,12 +15,13 @@ QTabWidget* PacketPanel::init()
     tabTransport = std::make_unique<TabTransport>();
     tabTransport->init();
 
-    auto* tabApplication = new QWidget();
+    tabApp = std::make_unique<TabApp>();
+    tabApp->init();
 
     tabWidget->addTab(tabLink.get(), "Link Layer");
     tabWidget->addTab(tabInternet.get(), "Internet Layer");
     tabWidget->addTab(tabTransport.get(), "Transport Layer");
-    tabWidget->addTab(tabApplication, "Application Layer");
+    tabWidget->addTab(tabApp.get(), "Application Layer");
     return tabWidget;
 }
 

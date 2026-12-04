@@ -12,6 +12,7 @@ add_executable(
     gui/controlPanel.cpp
     gui/packetPanel.cpp
     gui/messagePanel.cpp
+    gui/tab/tabApp.cpp
     gui/tab/tabLink.cpp
     gui/tab/tabInternet.cpp
     gui/tab/tabTransport.cpp
