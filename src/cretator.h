@@ -8,13 +8,14 @@
 #include <memory>
 #include <netinet/ip.h>
 #include <netinet/udp.h>
+#include <netinet/tcp.h>
 #include <sys/socket.h>
 #include <tuple>
 
 #include "defines/layer/internet.h"
 
 
-unsigned short calculateCRC(unsigned short *ptr, int nbytes) {
+inline unsigned short calculateCRC(unsigned short *ptr, int nbytes) {
     long sum = 0;
     unsigned short oddByte;
     short crc;
@@ -32,6 +33,26 @@ unsigned short calculateCRC(unsigned short *ptr, int nbytes) {
     sum = (sum >> 16) + (sum & 0xffff);
     sum = sum + (sum >> 16);
     return static_cast<short>(~sum);
+}
+
+
+inline void createTransportTCP(char* buffer, const TransportData& data, const size_t payloadSize)
+{
+    auto* const tcp = reinterpret_cast<tcphdr*>(buffer + sizeof(ethhdr) + sizeof(iphdr));
+    tcp->source = htons(data.portSrc);
+    tcp->dest = htons(data.portDst);
+    tcp->window = htons(sizeof(tcphdr) + payloadSize);
+    tcp->check = 0;
+}
+
+
+inline void createTransportUDP(char* buffer, const TransportData& data, const size_t payloadSize)
+{
+    auto* const udp = reinterpret_cast<udphdr*>(buffer + sizeof(ethhdr) + sizeof(iphdr));
+    udp->source = htons(data.portSrc);
+    udp->dest = htons(data.portDst);
+    udp->len = htons(sizeof(udphdr) + payloadSize);
+    udp->check = 0;
 }
 
 
@@ -53,7 +74,6 @@ inline std::tuple<std::unique_ptr<char[]>, int> createPacket(const LinkLayer& li
     iph->saddr = htonl(internet.ipSrc);
     iph->daddr = htonl(internet.ipDst);
 
-    auto* const udph = reinterpret_cast<udphdr*>(buffer.get() + sizeof(ethhdr) + sizeof(iphdr));
     char* const data = buffer.get() + sizeof(ethhdr) + sizeof(iphdr) + sizeof(udphdr);
 
     const char* payload = "Test raw UDP packet";
@@ -70,10 +90,12 @@ inline std::tuple<std::unique_ptr<char[]>, int> createPacket(const LinkLayer& li
     iph->check = 0;
     iph->check = calculateCRC((unsigned short *)iph, sizeof(iphdr));
 
-    udph->source = htons(12345);
-    udph->dest = htons(8888);
-    udph->len = htons(sizeof(udphdr) + payloadLen);
-    udph->check = 0;
+    if (transport.protocol == TransportProtocol::TCP) {
+        createTransportTCP(buffer.get(), transport, payloadLen);
+    }
+    else {
+        createTransportUDP(buffer.get(), transport, payloadLen);
+    }
 
     int totalSize = sizeof(struct ethhdr) + sizeof(struct iphdr) + sizeof(struct udphdr) + payloadLen;
     return { std::move(buffer), totalSize };
