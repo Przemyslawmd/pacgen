@@ -31,12 +31,14 @@ PacketData PacketPanel::getPacketData()
     auto linkData = tabLink->getLinkLayerData();
     auto internetData = tabInternet->getInternetLayerData();
     auto transportData = tabTransport->getData();
+    auto appData = tabApp->getAppLayerData();
 
     return
     {
         .link = std::move(linkData),
         .internet = std::move(internetData),
-        .transport = std::move(transportData)
+        .transport = std::move(transportData),
+        .app = std::move(appData)
     };
 }
 

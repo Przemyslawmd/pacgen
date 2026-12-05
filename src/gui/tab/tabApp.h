@@ -1,6 +1,7 @@
 
 #pragma once
 
+#include <memory>
 #include <vector>
 
 #include <QPlainTextEdit>
@@ -16,7 +17,7 @@ public:
 
     void init();
 
-    std::vector<std::byte> getAppLayerData();
+    std::unique_ptr<std::vector<uint8_t>> getAppLayerData();
 
 private:
     QPlainTextEdit* data;

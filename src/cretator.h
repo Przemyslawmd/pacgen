@@ -58,7 +58,8 @@ inline void createTransportUDP(char* buffer, const TransportData& data, const si
 
 inline std::tuple<std::unique_ptr<char[]>, int> createPacket(const LinkLayer& link,
                                                              const InternetV4Layer& internet,
-                                                             const TransportData& transport)
+                                                             const TransportData& transport,
+                                                             const std::vector<uint8_t>& app)
 {
     auto buffer = std::make_unique<char[]>(1522);
 
@@ -76,9 +77,8 @@ inline std::tuple<std::unique_ptr<char[]>, int> createPacket(const LinkLayer& li
 
     char* const data = buffer.get() + sizeof(ethhdr) + sizeof(iphdr) + sizeof(udphdr);
 
-    const char* payload = "Test raw UDP packet";
-    strcpy(data, payload);
-    int payloadLen = strlen(payload);
+    memcpy(data, app.data(), app.size());
+    size_t payloadLen = app.size();
 
     iph->tos = 0;
     iph->tot_len = htons(sizeof(iphdr) + sizeof(udphdr) + payloadLen);

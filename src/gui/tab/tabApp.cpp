@@ -1,7 +1,7 @@
 
 #include "tabApp.h"
 
-#include <QFrame>
+#include <QByteArray>
 #include <QVBoxLayout>
 
 
@@ -11,14 +11,15 @@ void TabApp::init()
     layout->setContentsMargins(20, 20, 20, 20);
 
     data = new QPlainTextEdit(this);
-    data->setStyleSheet("border: 1px solid black; padding: 1px");
+    data->setStyleSheet("padding: 2px;");
 
     layout->addWidget(data);
 }
 
 
-std::vector<std::byte> TabApp::getAppLayerData()
+std::unique_ptr<std::vector<uint8_t>> TabApp::getAppLayerData()
 {
-    return {};
+    auto byteArray = data->toPlainText().toUtf8();
+    return std::make_unique<std::vector<uint8_t>>(byteArray.begin(), byteArray.end());
 }
 
