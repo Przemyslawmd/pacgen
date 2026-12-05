@@ -56,19 +56,18 @@ inline void createTransportUDP(char* buffer, const TransportData& data, const si
 }
 
 
-inline std::tuple<std::unique_ptr<char[]>, int> createPacket(const LinkLayer& link,
-                                                             const InternetLayer& internet,
-                                                             const TransportData& transport,
-                                                             const std::vector<uint8_t>& app)
+inline std::tuple<std::unique_ptr<char[]>, int> createPacket(const PacketData& packet)
 {
     auto buffer = std::make_unique<char[]>(1522);
 
     auto* const eth = reinterpret_cast<ethhdr*>(buffer.get());
+    const auto& link = *packet.link;
     memcpy(eth->h_source, link.macSrc.data(), MAC_BYTES);
     memcpy(eth->h_dest, link.macDst.data(), MAC_BYTES);
     eth->h_proto = htons(link.ethType);
 
     auto* const iph = reinterpret_cast<iphdr*>(buffer.get() + sizeof(ethhdr));
+    const auto& internet = *packet.internet;
     iph->ihl = IP_HDR_LEN_IN_WORDS_DEFAULT;
     iph->version = internet.ver;
     iph->ttl = internet.ttl;
@@ -77,8 +76,8 @@ inline std::tuple<std::unique_ptr<char[]>, int> createPacket(const LinkLayer& li
 
     char* const data = buffer.get() + sizeof(ethhdr) + sizeof(iphdr) + sizeof(udphdr);
 
-    memcpy(data, app.data(), app.size());
-    size_t payloadLen = app.size();
+    memcpy(data, packet.app->data(), packet.app->size());
+    size_t payloadLen = packet.app->size();
 
     iph->tos = 0;
     iph->tot_len = htons(sizeof(iphdr) + sizeof(udphdr) + payloadLen);
@@ -90,6 +89,7 @@ inline std::tuple<std::unique_ptr<char[]>, int> createPacket(const LinkLayer& li
     iph->check = 0;
     iph->check = calculateCRC((unsigned short *)iph, sizeof(iphdr));
 
+    const auto& transport = *packet.transport;
     if (transport.protocol == TransportProtocol::TCP) {
         createTransportTCP(buffer.get(), transport, payloadLen);
     }
