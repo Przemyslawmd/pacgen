@@ -2,9 +2,11 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 
 
 constexpr unsigned int MAX_PORT = 65535;
+constexpr unsigned int UDP_HEADER_SIZE = 8;
 
 
 enum class TransportProtocol
@@ -16,7 +18,7 @@ enum class TransportProtocol
 
 struct TransportDataUDP
 {
-    uint16_t dataLen;
+    std::optional<uint16_t> dataSize;
 };
 
 

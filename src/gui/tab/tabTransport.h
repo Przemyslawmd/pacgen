@@ -3,6 +3,7 @@
 
 #include <memory>
 
+#include <QCheckBox>
 #include <QLineEdit>
 #include <QRadioButton>
 #include <QWidget>
@@ -31,6 +32,12 @@ private:
 
     QLineEdit* portSrc;
     QLineEdit* portDst;
+
+    QLineEdit* sizeUDP;
+    QCheckBox* checkSizeUDP;
+
+    bool getDataTCP(TransportData&);
+    bool getDataUDP(TransportData&);
 
     ErrorCode validate();
     bool validatePorts();

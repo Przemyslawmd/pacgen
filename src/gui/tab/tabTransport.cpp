@@ -32,13 +32,34 @@ void TabTransport::init()
     frameUDP->setObjectName("frameUDP");
     frameUDP->setStyleSheet("#frameUDP { border: 1px solid palette(mid); margin: 10px; margin-left: 5px; padding: 10px }");
 
-    auto* layUDP = new QVBoxLayout(frameUDP);
     radioUDP = new QRadioButton("UDP");
+
+    auto* laySizeUDP = new QHBoxLayout();
+    sizeUDP = new QLineEdit();
+    sizeUDP->setFixedWidth(100);
+    sizeUDP->setEnabled(false);
+
+    checkSizeUDP = new QCheckBox("Overwrite");
+    connect(checkSizeUDP, &QCheckBox::clicked, [this](const bool checked)
+    {
+        sizeUDP->setEnabled(checked);
+    });
+
+    laySizeUDP->addSpacing(4);
+    laySizeUDP->addWidget(new QLabel("Datagram Size"));
+    laySizeUDP->addSpacing(10);
+    laySizeUDP->addWidget(sizeUDP);
+    laySizeUDP->addWidget(checkSizeUDP);
+    laySizeUDP->addStretch();
+
+    auto* layUDP = new QVBoxLayout(frameUDP);
     layUDP->addWidget(radioUDP);
+    layUDP->addSpacing(10);
+    layUDP->addLayout(laySizeUDP);
     layUDP->addStretch();
 
-    layUpper->addWidget(frameTCP);
-    layUpper->addWidget(frameUDP);
+    layUpper->addWidget(frameTCP, 1);
+    layUpper->addWidget(frameUDP, 1);
 
     auto* radioGroup = new QButtonGroup();
     radioGroup->addButton(radioTCP, 1);
@@ -74,8 +95,40 @@ std::unique_ptr<TransportData> TabTransport::getData()
     auto data = std::make_unique<TransportData>();
     data->portSrc = portSrc->text().toInt();
     data->portDst = portDst->text().toInt();
+
+    if (radioTCP->isChecked()) {
+        getDataTCP(*data);
+    }
+    else {
+        getDataUDP(*data);
+    }
     return data;
 }
+
+
+bool TabTransport::getDataTCP(TransportData& data)
+{
+    data.protocol = TransportProtocol::TCP;
+    data.tcp = std::make_unique<TransportDataTCP>();
+    data.udp = nullptr;
+    return true;
+}
+
+
+bool TabTransport::getDataUDP(TransportData& data)
+{
+    data.protocol = TransportProtocol::UDP;
+    data.tcp = nullptr;
+    data.udp = std::make_unique<TransportDataUDP>();
+    if (checkSizeUDP->isChecked()) {
+        data.udp->dataSize = sizeUDP->text().toInt();
+    }
+    else {
+        data.udp->dataSize = std::nullopt;
+    }
+    return true;
+}
+
 
 
 void TabTransport::getWidgetValues(std::map<std::string, std::string>& values) const

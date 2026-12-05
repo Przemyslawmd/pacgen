@@ -13,6 +13,7 @@
 #include <tuple>
 
 #include "defines/layer/internet.h"
+#include "defines/layer/transport.h"
 
 
 inline unsigned short calculateCRC(unsigned short *ptr, int nbytes) {
@@ -53,6 +54,8 @@ inline void createTransportUDP(char* buffer, const TransportData& data, const si
     udp->dest = htons(data.portDst);
     udp->len = htons(sizeof(udphdr) + payloadSize);
     udp->check = 0;
+    size_t dataSize = data.udp->dataSize.has_value() ? data.udp->dataSize.value() : UDP_HEADER_SIZE + payloadSize;
+    udp->len = htons(dataSize);
 }
 
 
@@ -77,10 +80,10 @@ inline std::tuple<std::unique_ptr<char[]>, int> createPacket(const PacketData& p
     char* const data = buffer.get() + sizeof(ethhdr) + sizeof(iphdr) + sizeof(udphdr);
 
     memcpy(data, packet.app->data(), packet.app->size());
-    size_t payloadLen = packet.app->size();
+    size_t payloadSize = packet.app->size();
 
     iph->tos = 0;
-    iph->tot_len = htons(sizeof(iphdr) + sizeof(udphdr) + payloadLen);
+    iph->tot_len = htons(sizeof(iphdr) + sizeof(udphdr) + payloadSize);
     iph->id = htons(54321);
     iph->frag_off = 0;
 
@@ -91,13 +94,13 @@ inline std::tuple<std::unique_ptr<char[]>, int> createPacket(const PacketData& p
 
     const auto& transport = *packet.transport;
     if (transport.protocol == TransportProtocol::TCP) {
-        createTransportTCP(buffer.get(), transport, payloadLen);
+        createTransportTCP(buffer.get(), transport, payloadSize);
     }
     else {
-        createTransportUDP(buffer.get(), transport, payloadLen);
+        createTransportUDP(buffer.get(), transport, payloadSize);
     }
 
-    int totalSize = sizeof(struct ethhdr) + sizeof(struct iphdr) + sizeof(struct udphdr) + payloadLen;
+    int totalSize = sizeof(struct ethhdr) + sizeof(struct iphdr) + sizeof(struct udphdr) + payloadSize;
     return { std::move(buffer), totalSize };
 }
 
