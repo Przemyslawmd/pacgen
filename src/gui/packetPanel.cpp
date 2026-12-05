@@ -29,7 +29,7 @@ QTabWidget* PacketPanel::init()
 PacketData PacketPanel::getPacketData()
 {
     auto linkData = tabLink->getLinkLayerData();
-    auto internetData = tabInternet->getInternetLayerData();
+    auto internetData = tabInternet->getData();
     auto transportData = tabTransport->getData();
     auto appData = tabApp->getAppLayerData();
 

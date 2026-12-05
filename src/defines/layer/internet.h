@@ -49,9 +49,24 @@ const std::map<Protocol, uint8_t> ProtocolVal
 };
 
 
+struct V4
+{
+    uint32_t ipSrc;
+    uint32_t ipDst;
+};
+
+
+struct V6
+{
+    std::array<std::byte, 16> ipSrc;
+    std::array<std::byte, 16> ipDst;
+};
+
+
 struct InternetLayer
 {
-    virtual ~InternetLayer() = default;
+    std::unique_ptr<V4> v4;
+    std::unique_ptr<V6> v6;
 
     std::uint8_t ver;
     std::byte protocol;
@@ -65,16 +80,4 @@ struct InternetLayer
 };
 
 
-struct InternetV4Layer : InternetLayer
-{
-    uint32_t ipSrc;
-    uint32_t ipDst;
-};
-
-
-struct InternetV6Layer : InternetLayer
-{
-    std::array<std::byte, 16> ipSrc;
-    std::array<std::byte, 16> ipDst;
-};
 

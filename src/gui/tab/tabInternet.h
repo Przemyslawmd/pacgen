@@ -17,7 +17,7 @@ public:
     TabInternet() = default;
 
     void init();
-    std::unique_ptr<InternetLayer> getInternetLayerData();
+    std::unique_ptr<InternetLayer> getData();
     void getWidgetValues(std::map<std::string, std::string>& values) const;
     void fillWidgetValues(const std::map<std::string, std::string>&);
 
@@ -32,8 +32,9 @@ private:
     QComboBox* protocol;
     QLineEdit* ttl;
 
-    std::unique_ptr<InternetV4Layer> getInternetLayerV4Data();
-    std::unique_ptr<InternetV6Layer> getInternetLayerV6Data();
+    std::unique_ptr<V4> getDataV4();
+    std::unique_ptr<V6> getDataV6();
+
     ErrorCode validateV4() const;
     ErrorCode validateV6() const;
 };

@@ -25,7 +25,7 @@ void Controller::preparePacket() const
         messagePanel.setMessage(ErrorDesc.at(error));
         return;
     }
-    auto [buf, size] = createPacket(*data.link, reinterpret_cast<InternetV4Layer&>(*data.internet), *data.transport, *data.app);
+    auto [buf, size] = createPacket(*data.link, *data.internet, *data.transport, *data.app);
     auto error = sendPacket(buf.get(), size);
     if (error == SEN_SEND_ERROR) {
         messagePanel.setMessage("SENDING ERROR");

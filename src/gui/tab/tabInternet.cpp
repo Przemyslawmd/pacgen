@@ -58,16 +58,22 @@ void TabInternet::init()
 }
 
 
-std::unique_ptr<InternetLayer> TabInternet::getInternetLayerData()
+std::unique_ptr<InternetLayer> TabInternet::getData()
 {
+    auto internetLayer = std::make_unique<InternetLayer>();
+    internetLayer->ver = VER_IP_V4;
+    internetLayer->ttl = ttl->text().toInt();
+
     if (radioIpV4->isChecked()) {
-        return getInternetLayerV4Data();
+        internetLayer->v4 = getDataV4();
+    } else {
+        internetLayer->v6 = getDataV6();
     }
-    return getInternetLayerV6Data();
+    return internetLayer;
 }
 
 
-std::unique_ptr<InternetV4Layer> TabInternet::getInternetLayerV4Data()
+std::unique_ptr<V4> TabInternet::getDataV4()
 {
     if (const ErrorCode error = validateV4(); error != OK) {
         ErrorStorage::putError(error);
@@ -86,24 +92,22 @@ std::unique_ptr<InternetV4Layer> TabInternet::getInternetLayerV4Data()
         return ip;
     };
 
-    auto internetLayer = std::make_unique<InternetV4Layer>();
-    internetLayer->ipSrc = getIP(ipSrc->text().toStdString());
-    internetLayer->ipDst = getIP(ipDst->text().toStdString());
-    internetLayer->ver = VER_IP_V4;
-    internetLayer->ttl = ttl->text().toInt();
-    return internetLayer;
+    auto v4 = std::make_unique<V4>();
+    v4->ipSrc = getIP(ipSrc->text().toStdString());
+    v4->ipDst = getIP(ipDst->text().toStdString());
+    return v4;
 }
 
 
-std::unique_ptr<InternetV6Layer> TabInternet::getInternetLayerV6Data()
+std::unique_ptr<V6> TabInternet::getDataV6()
 {
     if (const ErrorCode error = validateV6(); error != OK) {
         ErrorStorage::putError(error);
         return nullptr;
     }
 
-    auto internetLayer = std::make_unique<InternetV6Layer>();
-    return internetLayer;
+    auto v6 = std::make_unique<V6>();
+    return v6;
 }
 
 

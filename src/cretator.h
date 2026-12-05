@@ -57,7 +57,7 @@ inline void createTransportUDP(char* buffer, const TransportData& data, const si
 
 
 inline std::tuple<std::unique_ptr<char[]>, int> createPacket(const LinkLayer& link,
-                                                             const InternetV4Layer& internet,
+                                                             const InternetLayer& internet,
                                                              const TransportData& transport,
                                                              const std::vector<uint8_t>& app)
 {
@@ -72,8 +72,8 @@ inline std::tuple<std::unique_ptr<char[]>, int> createPacket(const LinkLayer& li
     iph->ihl = IP_HDR_LEN_IN_WORDS_DEFAULT;
     iph->version = internet.ver;
     iph->ttl = internet.ttl;
-    iph->saddr = htonl(internet.ipSrc);
-    iph->daddr = htonl(internet.ipDst);
+    iph->saddr = htonl(internet.v4->ipSrc);
+    iph->daddr = htonl(internet.v4->ipDst);
 
     char* const data = buffer.get() + sizeof(ethhdr) + sizeof(iphdr) + sizeof(udphdr);
 
