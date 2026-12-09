@@ -14,6 +14,7 @@ include(GoogleTest)
 add_executable(
     pacgenTests
     main.cpp
+    tabs/tabLinkTest.cpp
 )
 
 target_include_directories(pacgenTests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
