@@ -35,7 +35,7 @@ private:
     std::unique_ptr<V4> getDataV4();
     std::unique_ptr<V6> getDataV6();
 
-    ErrorCode validateV4() const;
-    ErrorCode validateV6() const;
+    bool validateV4() const;
+    bool validateV6() const;
 };
 

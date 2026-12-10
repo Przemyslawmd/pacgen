@@ -61,25 +61,27 @@ void TabInternet::init()
 std::unique_ptr<InternetLayer> TabInternet::getData()
 {
     auto internetLayer = std::make_unique<InternetLayer>();
-    internetLayer->ver = VER_IP_V4;
-    internetLayer->ttl = ttl->text().toInt();
 
     if (radioIpV4->isChecked()) {
+        if (!validateV4()) {
+            return nullptr;
+        }
         internetLayer->v4 = getDataV4();
+        internetLayer->ver = VER_IP_V4;
     } else {
+        if (!validateV6()) {
+            return nullptr;
+        }
         internetLayer->v6 = getDataV6();
+        internetLayer->ver = VER_IP_V6;
     }
+    internetLayer->ttl = ttl->text().toInt();
     return internetLayer;
 }
 
 
 std::unique_ptr<V4> TabInternet::getDataV4()
 {
-    if (const ErrorCode error = validateV4(); error != OK) {
-        ErrorStorage::putError(error);
-        return nullptr;
-    }
-
     const auto getIP = [](const std::string& ipStr) -> uint32_t {
         auto ipView = ipStr | std::views::split('.');
         uint8_t octet;
@@ -101,17 +103,12 @@ std::unique_ptr<V4> TabInternet::getDataV4()
 
 std::unique_ptr<V6> TabInternet::getDataV6()
 {
-    if (const ErrorCode error = validateV6(); error != OK) {
-        ErrorStorage::putError(error);
-        return nullptr;
-    }
-
     auto v6 = std::make_unique<V6>();
     return v6;
 }
 
 
-ErrorCode TabInternet::validateV4() const
+bool TabInternet::validateV4() const
 {
     const std::regex macRegex(
         R"(^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])$)",
@@ -119,26 +116,30 @@ ErrorCode TabInternet::validateV4() const
 
     const std::string& src = ipSrc->text().toStdString();
     if (src.empty() || !std::regex_match(src.begin(), src.end(), macRegex)) {
-        return PAN_IP4_SRC;
+        ErrorStorage::putError(PAN_IP4_SRC);
+        return false;
     }
 
     const std::string& dst = ipDst->text().toStdString();
     if (dst.empty() || !std::regex_match(dst.begin(), dst.end(), macRegex)) {
-        return PAN_IP4_DST;
+        ErrorStorage::putError(PAN_IP4_DST);
+        return false;
     }
 
     const std::string& ttlStr = ttl->text().toStdString();
     if (ttlStr.empty() || !std::ranges::all_of(ttlStr, [](unsigned char c) { return std::isdigit(c); })) {
-        return PAN_TTL;
+        ErrorStorage::putError(PAN_TTL);
+        return false;
     }
     if (std::stoi(ttlStr) > MAX_TTL) {
-        return PAN_TTL;
+        ErrorStorage::putError(PAN_TTL);
+        return false;
     }
-    return OK;
+    return true;
 }
 
 
-ErrorCode TabInternet::validateV6() const
+bool TabInternet::validateV6() const
 {
     const std::regex macRegex(
         R"(^(?:[0-9a-fA-F]{1,4}:){1,7}:|^(?:[0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}$|^(?:[0-9a-fA-F]{1,4}:){1,6}:
@@ -149,14 +150,16 @@ ErrorCode TabInternet::validateV6() const
 
     const std::string& src = ipSrc->text().toStdString();
     if (src.empty() || !std::regex_match(src.begin(), src.end(), macRegex)) {
-        return PAN_IP6_SRC;
+        ErrorStorage::putError(PAN_IP6_SRC);
+        return false;
     }
 
     const std::string& dst = ipDst->text().toStdString();
     if (dst.empty() || !std::regex_match(dst.begin(), dst.end(), macRegex)) {
-        return PAN_IP6_DST;
+        ErrorStorage::putError(PAN_IP6_DST);
+        return false;
     }
-    return OK;
+    return true;
 }
 
 
