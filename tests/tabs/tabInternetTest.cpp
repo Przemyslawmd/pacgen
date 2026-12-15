@@ -98,7 +98,7 @@ TEST_F(TabInternetTest, ImproperTTLV4)
 }
 
 
-TEST_F(TabInternetTest, V6_ValidData_Full)
+TEST_F(TabInternetTest, ValidDataV6)
 {
     checkRadio("IPv6");
     tab.fillWidgetValues({
@@ -116,5 +116,56 @@ TEST_F(TabInternetTest, V6_ValidData_Full)
                                                           0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01 }));
     ASSERT_EQ(internet->ttl, 64);
     EXPECT_EQ(ErrorStorage::getError(), ErrorCode::OK);
+}
+
+TEST_F(TabInternetTest, ImproperIPSrcV6_1)
+{
+    checkRadio("IPv6");
+    tab.fillWidgetValues({
+                         { KEY_INTERNET_IP_SRC.data(), "2001:db8:::1" },
+                         { KEY_INTERNET_IP_DST.data(), "fe80::1"},
+                         { KEY_INTERNET_TTL.data(), "64"}});
+    const auto internet = tab.getData();
+    ASSERT_EQ(internet, nullptr);
+    EXPECT_EQ(ErrorStorage::getError(), ErrorCode::PAN_IP6_SRC);
+}
+
+
+TEST_F(TabInternetTest, ImproperIPSrcV6_2)
+{
+    checkRadio("IPv6");
+    tab.fillWidgetValues({
+                         { KEY_INTERNET_IP_SRC.data(), "fe80::g" },
+                         { KEY_INTERNET_IP_DST.data(), "fe80::1" },
+                         { KEY_INTERNET_TTL.data(), "64" }});
+    const auto internet = tab.getData();
+    ASSERT_EQ(internet, nullptr);
+    EXPECT_EQ(ErrorStorage::getError(), ErrorCode::PAN_IP6_SRC);
+}
+
+
+TEST_F(TabInternetTest, ImproperIPDstV6)
+{
+    checkRadio("IPv6");
+    tab.fillWidgetValues({
+                         { KEY_INTERNET_IP_SRC.data(), "fe80::1" },
+                         { KEY_INTERNET_IP_DST.data(), "1:2:3:4:5:6:7:8:9" },
+                         { KEY_INTERNET_TTL.data(), "64" }});
+    const auto internet = tab.getData();
+    ASSERT_EQ(internet, nullptr);
+    EXPECT_EQ(ErrorStorage::getError(), ErrorCode::PAN_IP6_DST);
+}
+
+
+TEST_F(TabInternetTest, ImproperIPVersion)
+{
+    checkRadio("IPv6");
+    tab.fillWidgetValues({
+                         { KEY_INTERNET_IP_SRC.data(), "192.168.0.2" },
+                         { KEY_INTERNET_IP_DST.data(), "192.168.0.1" },
+                         { KEY_INTERNET_TTL.data(), "64" }});
+    const auto internet = tab.getData();
+    ASSERT_EQ(internet, nullptr);
+    EXPECT_EQ(ErrorStorage::getError(), ErrorCode::PAN_IP6_SRC);
 }
 
