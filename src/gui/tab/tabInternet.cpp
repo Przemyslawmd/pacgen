@@ -13,6 +13,8 @@
 #include "tabUtils.h"
 
 
+
+
 void TabInternet::init()
 {
     auto* layoutMain = new QVBoxLayout(this);
@@ -82,7 +84,8 @@ std::unique_ptr<InternetLayer> TabInternet::getData()
 
 std::unique_ptr<V4> TabInternet::getDataV4()
 {
-    const auto getIP = [](const std::string& ipStr) -> uint32_t {
+    const auto getIP = [](const std::string& ipStr) -> uint32_t
+    {
         auto ipView = ipStr | std::views::split('.');
         uint8_t octet;
         uint32_t ip = 0;
@@ -103,7 +106,48 @@ std::unique_ptr<V4> TabInternet::getDataV4()
 
 std::unique_ptr<V6> TabInternet::getDataV6()
 {
+    const auto getIP = [](const std::string& ipStr) -> std::array<std::byte, 16>
+    {
+        const auto parseGroups = [](std::string_view part)
+        {
+            std::vector<uint16_t> groups;
+            if (part.empty()) {
+                return groups;
+            }
+            for (const auto& g : part | std::views::split(':')) {
+                std::string_view segment(g);
+                uint16_t value = 0;
+                std::from_chars(segment.data(), segment.data() + segment.size(), value, 16);
+                groups.push_back(value);
+            }
+            return groups;
+        };
+
+        const std::string_view ipView(ipStr);
+        std::vector<uint16_t> head;
+        std::vector<uint16_t> tail;
+        if (const auto pos = ipView.find("::"); pos != std::string_view::npos) {
+            head = parseGroups(ipView.substr(0, pos));
+            tail = parseGroups(ipView.substr(pos + 2));
+        } else {
+            head = parseGroups(ipView);
+        }
+
+        std::array<uint16_t, 8> groups{};
+        std::ranges::copy(head, groups.begin());
+        std::ranges::copy(tail, groups.end() - tail.size());
+
+        std::array<std::byte, 16> ip{};
+        for (size_t i = 0; i < groups.size(); ++i) {
+            ip[2 * i]     = static_cast<std::byte>(groups[i] >> 8);
+            ip[2 * i + 1] = static_cast<std::byte>(groups[i] & 0xFF);
+        }
+        return ip;
+    };
+
     auto v6 = std::make_unique<V6>();
+    v6->ipSrc = getIP(ipSrc->text().toStdString());
+    v6->ipDst = getIP(ipDst->text().toStdString());
     return v6;
 }
 

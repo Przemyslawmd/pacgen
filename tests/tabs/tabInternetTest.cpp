@@ -5,6 +5,8 @@
 
 #include <QRadioButton>
 
+#include "../utilsTests.h"
+
 #include "errorStorage.h"
 #include "defines/layer/internet.h"
 #include "gui/tab/tabInternet.h"
@@ -15,23 +17,22 @@ class TabInternetTest : public ::testing::Test
 protected:
     void SetUp() override
     {
-        ErrorStorage::getError();
+        ErrorStorage::clear();
         tab.init();
-    }
-
-    QRadioButton* findRadio(const QString& text) const
-    {
-        for (auto* button : tab.findChildren<QRadioButton*>()) {
-            if (button->text() == text) {
-                return button;
-            }
-        }
-        return nullptr;
     }
 
     void checkRadio(const std::string& ipVer)
     {
-        auto* button = findRadio(ipVer.data());
+        const auto findRadio = [](const TabInternet& tab, const QString& text) -> QRadioButton*
+        {
+            for (auto* button : tab.findChildren<QRadioButton*>()) {
+                if (button->text() == text) {
+                    return button;
+                }
+            }
+            return nullptr;
+        };
+        auto* button = findRadio(tab, ipVer.data());
         ASSERT_NE(button, nullptr);
         button->setChecked(true);
     }
@@ -94,5 +95,26 @@ TEST_F(TabInternetTest, ImproperTTLV4)
     const auto internet = tab.getData();
     ASSERT_EQ(internet, nullptr);
     ASSERT_EQ(ErrorStorage::getError(), ErrorCode::PAN_TTL);
+}
+
+
+TEST_F(TabInternetTest, V6_ValidData_Full)
+{
+    checkRadio("IPv6");
+    tab.fillWidgetValues({
+                         { KEY_INTERNET_IP_SRC.data(),  "2001:0db8:85a3:0000:0000:8a2e:0370:7334" },
+                         { KEY_INTERNET_IP_DST.data(), "fe80:0:0:0:0:0:0:1" } ,
+                         { KEY_INTERNET_TTL.data(), "64" }});
+    const auto internet = tab.getData();
+    ASSERT_NE(internet, nullptr);
+    EXPECT_NE(internet->v6, nullptr);
+    EXPECT_EQ(internet->v4, nullptr);
+
+    EXPECT_EQ(internet->v6->ipSrc,  toBytes<IPv6_BYTES>({ 0x20, 0x01, 0x0D, 0xB8, 0x85, 0xA3, 0x00, 0x00,
+                                                          0x00, 0x00, 0x8A, 0x2E, 0x03, 0x70, 0x73, 0x34 }));
+    EXPECT_EQ(internet->v6->ipDst,  toBytes<IPv6_BYTES>({ 0xFE, 0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                                                          0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01 }));
+    ASSERT_EQ(internet->ttl, 64);
+    EXPECT_EQ(ErrorStorage::getError(), ErrorCode::OK);
 }
 

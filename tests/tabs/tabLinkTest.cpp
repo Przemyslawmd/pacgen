@@ -6,6 +6,8 @@
 #include <map>
 #include <string>
 
+#include "../utilsTests.h"
+
 #include "errorStorage.h"
 #include "defines/layer/link.h"
 #include "gui/tab/tabLink.h"
@@ -16,17 +18,8 @@ class TabLinkTest : public ::testing::Test
 protected:
     void SetUp() override
     {
-        ErrorStorage::getError();
+        ErrorStorage::clear();
         tab.init();
-    }
-
-    static std::array<std::byte, MAC_BYTES> mac(std::array<uint8_t, MAC_BYTES> in)
-    {
-        std::array<std::byte, MAC_BYTES> out {};
-        for (size_t i = 0; i < MAC_BYTES; i++) {
-            out[i] = static_cast<std::byte>(in[i]);
-        }
-        return out;
     }
 
     TabLink tab;
@@ -39,8 +32,8 @@ TEST_F(TabLinkTest, ValidData)
                           { KEY_LINK_MAC_DST.data(), "FF:FF:FF:FF:FF:FF" },
                           { KEY_LINK_ETH_TYPE.data(), "ARP" }});
     const auto link = tab.getLinkLayerData();
-    EXPECT_EQ(link->macSrc, mac({ 0x00, 0x11, 0x22, 0x33, 0x44, 0x55 }));
-    EXPECT_EQ(link->macDst, mac({ 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF }));
+    EXPECT_EQ(link->macSrc, toBytes<MAC_BYTES>({ 0x00, 0x11, 0x22, 0x33, 0x44, 0x55 }));
+    EXPECT_EQ(link->macDst, toBytes<MAC_BYTES>({ 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF }));
     EXPECT_EQ(link->ethType, EthTypeVal.at(EthType::ARP));   // first item in combo box
     EXPECT_EQ(ErrorStorage::getError(), ErrorCode::OK);
 }

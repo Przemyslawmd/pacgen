@@ -19,8 +19,14 @@ public:
     {
         ErrorCode temp = errorCode;
         isLocked = false;
-        errorCode = ErrorCode::OK;
+        errorCode = OK;
         return temp;
+    }
+
+    static void clear()
+    {
+        isLocked = false;
+        errorCode = OK;
     }
 
 private:

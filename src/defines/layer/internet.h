@@ -12,6 +12,8 @@ constexpr unsigned int VER_IP_V4 = 4;
 constexpr unsigned int VER_IP_V6 = 6;
 constexpr unsigned int MAX_TTL = 255;
 
+constexpr unsigned int IPv6_BYTES = 16;
+
 constexpr std::string_view KEY_INTERNET_IP_SRC = "IP_SRC";
 constexpr std::string_view KEY_INTERNET_IP_DST = "IP_DST";
 constexpr std::string_view KEY_INTERNET_TTL = "TTL";
