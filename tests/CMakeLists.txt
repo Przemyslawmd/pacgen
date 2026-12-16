@@ -14,6 +14,7 @@ include(GoogleTest)
 add_executable(
     pacgenTests
     main.cpp
+    creatorTest.cpp
     tabs/tabLinkTest.cpp
     tabs/tabInternetTest.cpp
 )
