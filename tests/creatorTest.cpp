@@ -27,12 +27,13 @@ namespace
         return { p, p + count };
     }
 
-    uint16_t be16At(const char* buffer, size_t offset)
-    {
-        const auto b = bytesAt(buffer, offset, 2);
-        return static_cast<uint16_t>((b[0] << 8) | b[1]);
-    }
 
+    void checkbytes(const uint8_t* buffer, const std::vector<uint8_t>& testData, const size_t offset, const size_t count)
+    {
+        for (size_t i = 0; i < count; i++) {
+            ASSERT_EQ(buffer[i + offset], testData[i]);
+        }
+    }
 
     void makeDefaultDataForLink(LinkLayer& link)
     {
@@ -41,14 +42,12 @@ namespace
         link.ethType = EthTypeVal.at(EthType::IPV4);
     }
 
-
     void makeDefaultDataForIPv4(InternetLayer& internet)
     {
         internet.ver = VER_IP_V4;
         internet.ttl = 64;
         internet.v4 = std::make_unique<V4>(V4{ .ipSrc = 0xC0A8010A, .ipDst = 0xC0A80114 }); // 192.168.1.10 -> 192.168.1.20
     }
-
 
     void makeDefaultDataForTCP(TransportData& transport)
     {
@@ -57,7 +56,6 @@ namespace
         transport.portDst = 80;
         transport.tcp = std::make_unique<TransportDataTCP>();
     }
-
 
     PacketData makeDefaultPacketV4TCP()
     {
@@ -82,11 +80,10 @@ TEST(CreatePacketTest, EthernetHeader)
 {
     const auto packetData = makeDefaultPacketV4TCP();
     const auto [buffer, size] = createPacket(packetData);
-    const char* buf = buffer.get();
+    const uint8_t* buf = buffer.get();
 
-    EXPECT_EQ(bytesAt(buf, 0, 6), (std::vector<uint8_t>{ 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF }));  // dst
-    EXPECT_EQ(bytesAt(buf, 6, 6), (std::vector<uint8_t>{ 0x00, 0x11, 0x22, 0x33, 0x44, 0x55 }));  // src
-    EXPECT_EQ(be16At(buf, 12), 0x0800);
+    checkbytes(buf, { 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF }, LINK_MAC_DST_POS, LINK_MAC_DST_SIZE);
+    checkbytes(buf, { 0x00, 0x11, 0x22, 0x33, 0x44, 0x55 }, LINK_MAC_SRC_POS, LINK_MAC_SRC_SIZE);
+    checkbytes(buf, { 0x08, 0x00 }, LINK_ETH_TYPE_POS, LINK_ETH_TYPE_SIZE);
 }
-
 

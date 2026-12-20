@@ -37,7 +37,7 @@ inline unsigned short calculateCRC(unsigned short *ptr, int nbytes) {
 }
 
 
-inline void createTransportTCP(char* buffer, const TransportData& data, const size_t payloadSize)
+inline void createTransportTCP(uint8_t* buffer, const TransportData& data, const size_t payloadSize)
 {
     auto* const tcp = reinterpret_cast<tcphdr*>(buffer + sizeof(ethhdr) + sizeof(iphdr));
     tcp->source = htons(data.portSrc);
@@ -47,7 +47,7 @@ inline void createTransportTCP(char* buffer, const TransportData& data, const si
 }
 
 
-inline void createTransportUDP(char* buffer, const TransportData& data, const size_t payloadSize)
+inline void createTransportUDP(uint8_t* buffer, const TransportData& data, const size_t payloadSize)
 {
     auto* const udp = reinterpret_cast<udphdr*>(buffer + sizeof(ethhdr) + sizeof(iphdr));
     udp->source = htons(data.portSrc);
@@ -59,9 +59,9 @@ inline void createTransportUDP(char* buffer, const TransportData& data, const si
 }
 
 
-inline std::tuple<std::unique_ptr<char[]>, int> createPacket(const PacketData& packet)
+inline std::tuple<std::unique_ptr<uint8_t[]>, int> createPacket(const PacketData& packet)
 {
-    auto buffer = std::make_unique<char[]>(1522);
+    auto buffer = std::make_unique<uint8_t[]>(1522);
 
     auto* const eth = reinterpret_cast<ethhdr*>(buffer.get());
     const auto& link = *packet.link;
@@ -77,7 +77,7 @@ inline std::tuple<std::unique_ptr<char[]>, int> createPacket(const PacketData& p
     iph->saddr = htonl(internet.v4->ipSrc);
     iph->daddr = htonl(internet.v4->ipDst);
 
-    char* const data = buffer.get() + sizeof(ethhdr) + sizeof(iphdr) + sizeof(udphdr);
+    uint8_t* const data = buffer.get() + sizeof(ethhdr) + sizeof(iphdr) + sizeof(udphdr);
 
     memcpy(data, packet.app->data(), packet.app->size());
     size_t payloadSize = packet.app->size();
