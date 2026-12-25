@@ -41,7 +41,7 @@ void TabLink::init()
     ethType->addItem("IPv4", EthTypeVal.at(EthType::IPV4));
     ethType->addItem("IPv6", EthTypeVal.at(EthType::IPV6));
     ethType->addItem("ARP", EthTypeVal.at(EthType::ARP));
-    ethType->addItem("IEEE_802.1Q", EthTypeVal.at(EthType::IEEE_802_1AD));
+    ethType->addItem("IEEE_802_1AD", EthTypeVal.at(EthType::IEEE_802_1AD));
     grid->addWidget(ethType, 2, 1);
 
     auto* layout = new QVBoxLayout(this);
@@ -66,17 +66,17 @@ std::unique_ptr<LinkLayer> TabLink::getLinkLayerData()
 }
 
 
+static const std::regex macRegex(R"(^([0-9A-F]{2}[:]){5}([0-9A-F]{2})$)", std::regex::optimize);
+
 ErrorCode TabLink::validate() const
 {
-    const std::regex macRegex(R"(^([0-9A-F]{2}[:]){5}([0-9A-F]{2})$)", std::regex::optimize);
-
     const std::string& srcStr = macSrc->text().toStdString();
-    if (srcStr.empty() || !std::regex_match(srcStr.begin(), srcStr.end(), macRegex)) {
+    if (!std::regex_match(srcStr.begin(), srcStr.end(), macRegex)) {
         return PAN_MAC_SRC;
     }
 
     const std::string& dstStr = macDst->text().toStdString();
-    if (dstStr.empty() || !std::regex_match(dstStr.begin(), dstStr.end(), macRegex)) {
+    if (!std::regex_match(dstStr.begin(), dstStr.end(), macRegex)) {
         return PAN_MAC_DST;
     }
     return OK;

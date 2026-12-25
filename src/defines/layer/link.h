@@ -2,8 +2,9 @@
 #pragma once
 
 #include <array>
-#include <map>
 #include <cstdint>
+#include <map>
+#include <string_view>
 
 
 constexpr unsigned int MAC_BYTES = 6;
@@ -22,12 +23,12 @@ enum class EthType
 };
 
 
-const std::map<EthType, uint16_t> EthTypeVal
+inline const std::map<EthType, uint16_t> EthTypeVal
 {
     { EthType::IPV4,         0x0800 },
     { EthType::IPV6,         0x86DD },
     { EthType::ARP,          0x0806 },
-    { EthType::IEEE_802_1AD, 0x8100 }
+    { EthType::IEEE_802_1AD, 0x88A8 }
 };
 
 

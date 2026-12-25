@@ -22,9 +22,9 @@ public:
     void fillWidgetValues(const std::map<std::string, std::string>&);
 
 private:
-    QLineEdit* macSrc;
-    QLineEdit* macDst;
-    QComboBox* ethType;
+    QLineEdit* macSrc = nullptr;
+    QLineEdit* macDst = nullptr;
+    QComboBox* ethType = nullptr;
 
     ErrorCode validate() const;
 };
