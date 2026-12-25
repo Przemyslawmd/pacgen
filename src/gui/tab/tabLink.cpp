@@ -66,7 +66,7 @@ std::unique_ptr<LinkLayer> TabLink::getLinkLayerData()
 }
 
 
-static const std::regex macRegex(R"(^([0-9A-F]{2}[:]){5}([0-9A-F]{2})$)", std::regex::optimize);
+static const std::regex macRegex(R"(^([0-9A-F]{2}[:]){5}([0-9A-F]{2})$)", std::regex::icase | std::regex::optimize);
 
 ErrorCode TabLink::validate() const
 {
