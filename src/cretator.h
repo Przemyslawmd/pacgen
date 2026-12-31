@@ -59,6 +59,35 @@ inline void createTransportUDP(uint8_t* buffer, const TransportData& data, const
 }
 
 
+inline void createInternetv4(uint8_t* buffer, const InternetLayer& internet, size_t payloadSize)
+{
+
+    auto* const iph = reinterpret_cast<iphdr*>(buffer + sizeof(ethhdr));
+    iph->ihl = IP_HDR_DEFAULT_SIZE / sizeof(uint32_t);
+    iph->version = VER_IP_V4;
+
+    const unsigned int TRANSPORT_HDR_SIZE = (internet.protocol == ProtocolVal.at(Protocol::TCP)) ? TCP_HDR_DEFAULT_SIZE : UDP_HEADER_SIZE;
+    iph->tot_len = htons(IP_HDR_DEFAULT_SIZE + TRANSPORT_HDR_SIZE + payloadSize);
+    iph->tos = 0;
+    iph->id = 0;
+    iph->ttl = internet.ttl;
+    iph->saddr = htonl(internet.v4->ipSrc);
+    iph->daddr = htonl(internet.v4->ipDst);;
+}
+
+
+inline void createInternetv6(uint8_t* buffer, const InternetLayer& data, size_t payloadSize)
+{
+    //auto* const udp = reinterpret_cast<udphdr*>(buffer + sizeof(ethhdr) + sizeof(iphdr));
+    //udp->source = htons(data.portSrc);
+    //udp->dest = htons(data.portDst);
+    //udp->len = htons(sizeof(udphdr) + payloadSize);
+    //udp->check = 0;
+    //size_t dataSize = data.udp->dataSize.has_value() ? data.udp->dataSize.value() : UDP_HEADER_SIZE + payloadSize;
+    //udp->len = htons(dataSize);
+}
+
+
 inline std::tuple<std::unique_ptr<uint8_t[]>, int> createPacket(const PacketData& packet)
 {
     auto buffer = std::make_unique<uint8_t[]>(1522);
@@ -71,24 +100,19 @@ inline std::tuple<std::unique_ptr<uint8_t[]>, int> createPacket(const PacketData
 
     auto* const iph = reinterpret_cast<iphdr*>(buffer.get() + sizeof(ethhdr));
     const auto& internet = *packet.internet;
-    iph->ihl = IP_HDR_LEN_IN_WORDS_DEFAULT;
-    iph->version = internet.ver;
-    iph->ttl = internet.ttl;
-    iph->saddr = htonl(internet.v4->ipSrc);
-    iph->daddr = htonl(internet.v4->ipDst);
+
+    const size_t payloadSize = packet.app->size();
+    if (internet.v4) {
+        createInternetv4(buffer.get(), internet, payloadSize);
+    } else {
+        createInternetv6(buffer.get(), internet, payloadSize);
+    }
 
     uint8_t* const data = buffer.get() + sizeof(ethhdr) + sizeof(iphdr) + sizeof(udphdr);
 
     memcpy(data, packet.app->data(), packet.app->size());
-    size_t payloadSize = packet.app->size();
 
-    iph->tos = 0;
-    iph->tot_len = htons(sizeof(iphdr) + sizeof(udphdr) + payloadSize);
-    iph->id = htons(54321);
     iph->frag_off = 0;
-
-    iph->protocol = IPPROTO_UDP;
-    // Zero before CRC calculation
     iph->check = 0;
     iph->check = calculateCRC((unsigned short *)iph, sizeof(iphdr));
 
@@ -100,7 +124,7 @@ inline std::tuple<std::unique_ptr<uint8_t[]>, int> createPacket(const PacketData
         createTransportUDP(buffer.get(), transport, payloadSize);
     }
 
-    int totalSize = sizeof(struct ethhdr) + sizeof(struct iphdr) + sizeof(struct udphdr) + payloadSize;
+    int totalSize = sizeof(struct ethhdr) + sizeof(struct iphdr) + sizeof(struct tcphdr) + payloadSize;
     return { std::move(buffer), totalSize };
 }
 

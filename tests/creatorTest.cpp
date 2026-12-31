@@ -44,9 +44,9 @@ namespace
 
     void makeDefaultDataForIPv4(InternetLayer& internet)
     {
-        internet.ver = VER_IP_V4;
         internet.ttl = 64;
         internet.v4 = std::make_unique<V4>(V4{ .ipSrc = 0xC0A8010A, .ipDst = 0xC0A80114 }); // 192.168.1.10 -> 192.168.1.20
+        internet.protocol = ProtocolVal.at(Protocol::TCP);
     }
 
     void makeDefaultDataForTCP(TransportData& transport)
@@ -70,7 +70,7 @@ namespace
         packet.transport = std::make_unique<TransportData>();
         makeDefaultDataForTCP(*packet.transport);
 
-        packet.app = std::make_unique<std::vector<uint8_t>>();
+        packet.app = std::make_unique<std::vector<uint8_t>>(100);
         return packet;
     }
 }
@@ -85,5 +85,19 @@ TEST(CreatePacketTest, EthernetHeader)
     checkbytes(buf, { 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF }, LINK_MAC_DST_POS, LINK_MAC_DST_SIZE);
     checkbytes(buf, { 0x00, 0x11, 0x22, 0x33, 0x44, 0x55 }, LINK_MAC_SRC_POS, LINK_MAC_SRC_SIZE);
     checkbytes(buf, { 0x08, 0x00 }, LINK_ETH_TYPE_POS, LINK_ETH_TYPE_SIZE);
+}
+
+
+TEST(CreatePacketTest, Internet_4_Header)
+{
+    const auto packetData = makeDefaultPacketV4TCP();
+    const auto [buffer, size] = createPacket(packetData);
+    const uint8_t* buf = buffer.get();
+    constexpr unsigned int ethHdrOffset = LINK_HDR_SIZE;
+
+    ASSERT_EQ(buffer[ethHdrOffset], 0x45);
+    ASSERT_EQ(buffer[ethHdrOffset + 1], 0x00);
+
+    checkbytes(buf, { 0x00, 0x8C }, ethHdrOffset + 2, 2);
 }
 

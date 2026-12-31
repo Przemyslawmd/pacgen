@@ -8,6 +8,7 @@
 
 
 constexpr unsigned int MAC_BYTES = 6;
+constexpr unsigned int LINK_HDR_SIZE = 14;
 
 constexpr std::string_view KEY_LINK_MAC_SRC = "MAC_SRC";
 constexpr std::string_view KEY_LINK_MAC_DST = "MAC_DST";

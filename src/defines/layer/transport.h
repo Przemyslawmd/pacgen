@@ -7,6 +7,7 @@
 
 constexpr unsigned int MAX_PORT = 65535;
 constexpr unsigned int UDP_HEADER_SIZE = 8;
+constexpr unsigned int TCP_HDR_DEFAULT_SIZE = 20;
 
 
 enum class TransportProtocol

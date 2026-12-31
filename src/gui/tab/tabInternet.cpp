@@ -13,8 +13,6 @@
 #include "tabUtils.h"
 
 
-
-
 void TabInternet::init()
 {
     auto* layoutMain = new QVBoxLayout(this);
@@ -69,13 +67,11 @@ std::unique_ptr<InternetLayer> TabInternet::getData()
             return nullptr;
         }
         internetLayer->v4 = getDataV4();
-        internetLayer->ver = VER_IP_V4;
     } else {
         if (!validateV6()) {
             return nullptr;
         }
         internetLayer->v6 = getDataV6();
-        internetLayer->ver = VER_IP_V6;
     }
     internetLayer->ttl = ttl->text().toInt();
     return internetLayer;
