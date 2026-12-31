@@ -28,9 +28,9 @@ namespace
     }
 
 
-    void checkbytes(const uint8_t* buffer, const std::vector<uint8_t>& testData, const size_t offset, const size_t count)
+    void checkbytes(const uint8_t* buffer, const std::vector<uint8_t>& testData, const uint8_t offset, const uint8_t count)
     {
-        for (size_t i = 0; i < count; i++) {
+        for (uint8_t i = 0; i < count; i++) {
             ASSERT_EQ(buffer[i + offset], testData[i]);
         }
     }
@@ -42,11 +42,11 @@ namespace
         link.ethType = EthTypeVal.at(EthType::IPV4);
     }
 
-    void makeDefaultDataForIPv4(InternetLayer& internet)
+    void makeDefaultDataForIPv4(InternetLayer& internet, uint8_t protocol)
     {
         internet.ttl = 64;
         internet.v4 = std::make_unique<V4>(V4{ .ipSrc = 0xC0A8010A, .ipDst = 0xC0A80114 }); // 192.168.1.10 -> 192.168.1.20
-        internet.protocol = ProtocolVal.at(Protocol::TCP);
+        internet.protocol = protocol;
     }
 
     void makeDefaultDataForTCP(TransportData& transport)
@@ -65,7 +65,7 @@ namespace
         makeDefaultDataForLink(*packet.link);
 
         packet.internet = std::make_unique<InternetLayer>();
-        makeDefaultDataForIPv4(*packet.internet);
+        makeDefaultDataForIPv4(*packet.internet, ProtocolVal.at(Protocol::TCP));
 
         packet.transport = std::make_unique<TransportData>();
         makeDefaultDataForTCP(*packet.transport);
@@ -95,9 +95,20 @@ TEST(CreatePacketTest, Internet_4_Header)
     const uint8_t* buf = buffer.get();
     constexpr unsigned int ethHdrOffset = LINK_HDR_SIZE;
 
-    ASSERT_EQ(buffer[ethHdrOffset], 0x45);
-    ASSERT_EQ(buffer[ethHdrOffset + 1], 0x00);
+    constexpr uint8_t VERSION_IHL = 1;
+    constexpr uint8_t DSCP_ECN = 1;
+    constexpr uint8_t TOTAL_LENGTH = 2;
+    constexpr uint8_t ID = 2;
+    constexpr uint8_t FLAGS_FRAG_OFF = 2;
+    constexpr uint8_t TTL = 1;
+    constexpr uint8_t PROTOCOL = 1;
 
-    checkbytes(buf, { 0x00, 0x8C }, ethHdrOffset + 2, 2);
+    checkbytes(buf, { 0x45 }, ethHdrOffset, VERSION_IHL);
+    checkbytes(buf, { 0x00 }, ethHdrOffset + 1, DSCP_ECN);
+    checkbytes(buf, { 0x00, 0x8C }, ethHdrOffset + 2, TOTAL_LENGTH);
+    checkbytes(buf, { 0x00, 0x00 }, ethHdrOffset + 4, ID);
+    checkbytes(buf, { 0x00, 0x00 }, ethHdrOffset + 6, FLAGS_FRAG_OFF);
+    checkbytes(buf, { 0x40 }, ethHdrOffset + 8, TTL);
+    checkbytes(buf, { 0x06 }, ethHdrOffset + 9, PROTOCOL);
 }
 

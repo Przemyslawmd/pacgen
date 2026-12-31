@@ -61,7 +61,6 @@ inline void createTransportUDP(uint8_t* buffer, const TransportData& data, const
 
 inline void createInternetv4(uint8_t* buffer, const InternetLayer& internet, size_t payloadSize)
 {
-
     auto* const iph = reinterpret_cast<iphdr*>(buffer + sizeof(ethhdr));
     iph->ihl = IP_HDR_DEFAULT_SIZE / sizeof(uint32_t);
     iph->version = VER_IP_V4;
@@ -70,7 +69,9 @@ inline void createInternetv4(uint8_t* buffer, const InternetLayer& internet, siz
     iph->tot_len = htons(IP_HDR_DEFAULT_SIZE + TRANSPORT_HDR_SIZE + payloadSize);
     iph->tos = 0;
     iph->id = 0;
+    iph->frag_off = 0;
     iph->ttl = internet.ttl;
+    iph->protocol = internet.protocol;
     iph->saddr = htonl(internet.v4->ipSrc);
     iph->daddr = htonl(internet.v4->ipDst);;
 }
@@ -112,9 +113,10 @@ inline std::tuple<std::unique_ptr<uint8_t[]>, int> createPacket(const PacketData
 
     memcpy(data, packet.app->data(), packet.app->size());
 
-    iph->frag_off = 0;
+
     iph->check = 0;
     iph->check = calculateCRC((unsigned short *)iph, sizeof(iphdr));
+
 
     const auto& transport = *packet.transport;
     if (transport.protocol == TransportProtocol::TCP) {
