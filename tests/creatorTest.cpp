@@ -20,14 +20,6 @@
 
 namespace
 {
-    // Bytes of the buffer in range [offset, offset + count)
-    std::vector<uint8_t> bytesAt(const char* buffer, size_t offset, size_t count)
-    {
-        const auto* p = reinterpret_cast<const uint8_t*>(buffer) + offset;
-        return { p, p + count };
-    }
-
-
     void checkbytes(const uint8_t* buffer, const std::vector<uint8_t>& testData, const uint8_t offset, const uint8_t count)
     {
         for (uint8_t i = 0; i < count; i++) {
@@ -102,6 +94,9 @@ TEST(CreatePacketTest, Internet_4_Header)
     constexpr uint8_t FLAGS_FRAG_OFF = 2;
     constexpr uint8_t TTL = 1;
     constexpr uint8_t PROTOCOL = 1;
+    constexpr uint8_t CHECKSUM = 2;
+    constexpr uint8_t IP_SRC = 4;
+    constexpr uint8_t IP_DST = 4;
 
     checkbytes(buf, { 0x45 }, ethHdrOffset, VERSION_IHL);
     checkbytes(buf, { 0x00 }, ethHdrOffset + 1, DSCP_ECN);
@@ -110,5 +105,8 @@ TEST(CreatePacketTest, Internet_4_Header)
     checkbytes(buf, { 0x00, 0x00 }, ethHdrOffset + 6, FLAGS_FRAG_OFF);
     checkbytes(buf, { 0x40 }, ethHdrOffset + 8, TTL);
     checkbytes(buf, { 0x06 }, ethHdrOffset + 9, PROTOCOL);
+    checkbytes(buf, { 0xF6, 0xFD }, ethHdrOffset + 10, CHECKSUM);
+    checkbytes(buf, { 0xC0, 0xA8, 0x01, 0x0A }, ethHdrOffset + 12, IP_SRC);
+    checkbytes(buf, { 0xC0, 0xA8, 0x01, 0x14 }, ethHdrOffset + 16, IP_DST);
 }
 

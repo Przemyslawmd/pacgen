@@ -16,10 +16,9 @@
 #include "defines/layer/transport.h"
 
 
-inline unsigned short calculateCRC(unsigned short *ptr, int nbytes) {
+inline unsigned short calculateChecksum(unsigned short *ptr, int nbytes) {
     long sum = 0;
     unsigned short oddByte;
-    short crc;
 
     while (nbytes > 1) {
         sum += *ptr++;
@@ -73,7 +72,9 @@ inline void createInternetv4(uint8_t* buffer, const InternetLayer& internet, siz
     iph->ttl = internet.ttl;
     iph->protocol = internet.protocol;
     iph->saddr = htonl(internet.v4->ipSrc);
-    iph->daddr = htonl(internet.v4->ipDst);;
+    iph->daddr = htonl(internet.v4->ipDst);
+    iph->check = 0;
+    iph->check = calculateChecksum(reinterpret_cast<unsigned short *>(iph), sizeof(iphdr));
 }
 
 
@@ -112,11 +113,6 @@ inline std::tuple<std::unique_ptr<uint8_t[]>, int> createPacket(const PacketData
     uint8_t* const data = buffer.get() + sizeof(ethhdr) + sizeof(iphdr) + sizeof(udphdr);
 
     memcpy(data, packet.app->data(), packet.app->size());
-
-
-    iph->check = 0;
-    iph->check = calculateCRC((unsigned short *)iph, sizeof(iphdr));
-
 
     const auto& transport = *packet.transport;
     if (transport.protocol == TransportProtocol::TCP) {
