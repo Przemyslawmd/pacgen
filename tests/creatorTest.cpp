@@ -3,9 +3,7 @@
 
 #include <array>
 #include <memory>
-#include <cstddef>
 #include <cstdint>
-#include <optional>
 #include <string>
 #include <vector>
 
@@ -46,7 +44,10 @@ namespace
         transport.protocol = TransportProtocol::TCP;
         transport.portSrc = 1234;
         transport.portDst = 80;
+
         transport.tcp = std::make_unique<TransportDataTCP>();
+        transport.tcp->seqNum = 1000;
+        transport.tcp->ackNum = 0;
     }
 
     PacketData makeDefaultPacketV4TCP()
@@ -108,5 +109,24 @@ TEST(CreatePacketTest, Internet_4_Header)
     checkbytes(buf, { 0xF6, 0xFD }, ethHdrOffset + 10, CHECKSUM);
     checkbytes(buf, { 0xC0, 0xA8, 0x01, 0x0A }, ethHdrOffset + 12, IP_SRC);
     checkbytes(buf, { 0xC0, 0xA8, 0x01, 0x14 }, ethHdrOffset + 16, IP_DST);
+}
+
+
+TEST(CreatePacketTest, Transport_TCP_Header)
+{
+    const auto packetData = makeDefaultPacketV4TCP();
+    const auto [buffer, size] = createPacket(packetData);
+    const uint8_t* buf = buffer.get();
+    constexpr unsigned int offset = LINK_HDR_SIZE + IP_HDR_DEFAULT_SIZE;
+
+    constexpr uint8_t PORT_SRC = 2;
+    constexpr uint8_t PORT_DST = 2;
+    constexpr uint8_t SEQ_NUM = 4;
+    constexpr uint8_t ACK_NUM = 4;
+
+    checkbytes(buf, { 0x04, 0xD2 }, offset, PORT_SRC);
+    checkbytes(buf, { 0x00, 0x50 }, offset + 2, PORT_DST);
+    checkbytes(buf, { 0x00, 0x00, 0x03, 0xE8 }, offset + 4, SEQ_NUM);
+    checkbytes(buf, { 0x00, 0x00, 0x00, 0x00 }, offset + 8, ACK_NUM);
 }
 

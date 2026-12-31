@@ -41,6 +41,8 @@ inline void createTransportTCP(uint8_t* buffer, const TransportData& data, const
     auto* const tcp = reinterpret_cast<tcphdr*>(buffer + sizeof(ethhdr) + sizeof(iphdr));
     tcp->source = htons(data.portSrc);
     tcp->dest = htons(data.portDst);
+    tcp->seq = htonl(data.tcp->seqNum);
+    tcp->ack = htonl(data.tcp->ackNum);
     tcp->window = htons(sizeof(tcphdr) + payloadSize);
     tcp->check = 0;
 }
@@ -100,18 +102,15 @@ inline std::tuple<std::unique_ptr<uint8_t[]>, int> createPacket(const PacketData
     memcpy(eth->h_dest, link.macDst.data(), MAC_BYTES);
     eth->h_proto = htons(link.ethType);
 
-    auto* const iph = reinterpret_cast<iphdr*>(buffer.get() + sizeof(ethhdr));
-    const auto& internet = *packet.internet;
-
     const size_t payloadSize = packet.app->size();
+    const auto& internet = *packet.internet;
     if (internet.v4) {
         createInternetv4(buffer.get(), internet, payloadSize);
     } else {
         createInternetv6(buffer.get(), internet, payloadSize);
     }
 
-    uint8_t* const data = buffer.get() + sizeof(ethhdr) + sizeof(iphdr) + sizeof(udphdr);
-
+    uint8_t* const data = buffer.get() + sizeof(ethhdr) + sizeof(iphdr) + sizeof(tcphdr);
     memcpy(data, packet.app->data(), packet.app->size());
 
     const auto& transport = *packet.transport;
