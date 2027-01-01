@@ -5,6 +5,8 @@
 #include <cctype>
 #include <regex>
 
+#include <QButtonGroup>
+#include <QFrame>
 #include <QGridLayout>
 #include <QLabel>
 #include <QVBoxLayout>
@@ -15,20 +17,38 @@
 
 void TabInternet::init()
 {
-    auto* layoutMain = new QVBoxLayout(this);
+    auto* layMain = new QVBoxLayout(this);
 
-    boxIpVer = new QGroupBox();
+    auto* layUpper = new QHBoxLayout();
+    layMain->addLayout(layUpper);
 
-    radioIpV4 = new QRadioButton("IPv4");
-    radioIpV6 = new QRadioButton("IPv6");
+    auto* frameIPv4 = createFrame("frameIPv4");
+    auto* frameIPv6 = createFrame("frameIPv6");
 
-    layoutMain->addWidget(radioIpV4);
-    layoutMain->addWidget(radioIpV6);
+    auto* layIPv4 = new QVBoxLayout(frameIPv4);
+    radioIPv4 = new QRadioButton("IPv4");
+    layIPv4->addWidget(radioIPv4);
+    layIPv4->addStretch();
 
-    auto* grid = new QGridLayout();
+    auto* layIPv6 = new QVBoxLayout(frameIPv6);
+    radioIPv6 = new QRadioButton("IPv6");
+    layIPv6->addWidget(radioIPv6);
+    layIPv6->addStretch();
+
+    auto* radioGroup = new QButtonGroup();
+    radioGroup->addButton(radioIPv4, 1);
+    radioGroup->addButton(radioIPv6, 2);
+    radioIPv4->setChecked(true);
+
+    layUpper->addWidget(frameIPv4, 1);
+    layUpper->addWidget(frameIPv6, 1);
+
+    auto* grid = createGrid();
+
     ipSrc = new QLineEdit();
-    ipSrc->setFixedWidth(100);
+    ipSrc->setFixedWidth(120);
     ipDst = new QLineEdit();
+    ipDst->setFixedWidth(120);
     grid->addWidget(new QLabel("Source IP"), 0, 0);
     grid->addWidget(ipSrc, 0, 1);
     grid->addWidget(new QLabel("Destination IP"), 1, 0);
@@ -36,6 +56,7 @@ void TabInternet::init()
 
     using enum Protocol;
     protocol = new QComboBox();
+    protocol->setFixedWidth(120);
     protocol->addItem("TCP", ProtocolVal.at(TCP));
     protocol->addItem("UDP", ProtocolVal.at(UDP));
     protocol->addItem("ICMP", ProtocolVal.at(ICMP));
@@ -51,10 +72,14 @@ void TabInternet::init()
     grid->addWidget(protocol, 2, 1);
 
     ttl = new QLineEdit();
+    ttl->setFixedWidth(120);
     grid->addWidget(new QLabel("TTL"), 3, 0);
     grid->addWidget(ttl, 3, 1);
 
-    layoutMain->addLayout(grid);
+    auto *spacer = new QSpacerItem(0, 0, QSizePolicy::Expanding, QSizePolicy::Minimum);
+    grid->addItem(spacer, 0, 2);
+
+    layMain->addLayout(grid);
 }
 
 
@@ -62,7 +87,7 @@ std::unique_ptr<InternetLayer> TabInternet::getData()
 {
     auto internetLayer = std::make_unique<InternetLayer>();
 
-    if (radioIpV4->isChecked()) {
+    if (radioIPv4->isChecked()) {
         if (!validateV4()) {
             return nullptr;
         }

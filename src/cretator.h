@@ -95,18 +95,21 @@ inline void createInternetv6(uint8_t* buffer, const InternetLayer& data, size_t 
 inline std::tuple<std::unique_ptr<uint8_t[]>, int> createPacket(const PacketData& packet)
 {
     auto buffer = std::make_unique<uint8_t[]>(1522);
+    //unsigned int totalSize = sizeof(struct ethhdr);  + sizeof(struct iphdr) + sizeof(struct tcphdr) + payloadSize;
 
     auto* const eth = reinterpret_cast<ethhdr*>(buffer.get());
     const auto& link = *packet.link;
     memcpy(eth->h_source, link.macSrc.data(), MAC_BYTES);
     memcpy(eth->h_dest, link.macDst.data(), MAC_BYTES);
     eth->h_proto = htons(link.ethType);
+    unsigned int totalSize = sizeof(struct ethhdr);
 
     const size_t payloadSize = packet.app->size();
     const auto& internet = *packet.internet;
     if (internet.v4) {
         createInternetv4(buffer.get(), internet, payloadSize);
-    } else {
+    }
+    else {
         createInternetv6(buffer.get(), internet, payloadSize);
     }
 
@@ -121,7 +124,7 @@ inline std::tuple<std::unique_ptr<uint8_t[]>, int> createPacket(const PacketData
         createTransportUDP(buffer.get(), transport, payloadSize);
     }
 
-    int totalSize = sizeof(struct ethhdr) + sizeof(struct iphdr) + sizeof(struct tcphdr) + payloadSize;
+
     return { std::move(buffer), totalSize };
 }
 

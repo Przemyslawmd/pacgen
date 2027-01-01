@@ -19,18 +19,13 @@ void TabTransport::init()
     auto* layUpper = new QHBoxLayout();
     layMain->addLayout(layUpper);
 
-    auto* frameTCP = new QFrame();
-    frameTCP->setObjectName("frameTCP");
-    frameTCP->setStyleSheet("#frameTCP { border: 1px solid palette(mid); margin: 10px; margin-right: 5px; padding: 10px }");
+    auto* frameTCP = createFrame("frameTCP");
+    auto* frameUDP = createFrame("frameUDP");
 
     auto* layTCP = new QVBoxLayout(frameTCP);
     radioTCP = new QRadioButton("TCP");
     layTCP->addWidget(radioTCP);
     layTCP->addStretch();
-
-    auto* frameUDP = new QFrame();
-    frameUDP->setObjectName("frameUDP");
-    frameUDP->setStyleSheet("#frameUDP { border: 1px solid palette(mid); margin: 10px; margin-left: 5px; padding: 10px }");
 
     radioUDP = new QRadioButton("UDP");
 
@@ -66,15 +61,13 @@ void TabTransport::init()
     radioGroup->addButton(radioUDP, 2);
     radioTCP->setChecked(true);
 
-    auto* grid = new QGridLayout();
-    grid->setContentsMargins(10, 10, 10, 10);
+    auto* grid = createGrid();
+
     portSrc = new QLineEdit();
     portSrc->setFixedWidth(60);
     portDst = new QLineEdit();
     portDst->setFixedWidth(60);
-    auto* label = new QLabel("Source Port");
-    label->setFixedWidth(120);
-    grid->addWidget(label, 0, 0);
+    grid->addWidget(new QLabel("Source Port"), 0, 0);
     grid->addWidget(portSrc, 0, 1);
     grid->addWidget(new QLabel("Destination Port"), 1, 0);
     grid->addWidget(portDst, 1, 1);

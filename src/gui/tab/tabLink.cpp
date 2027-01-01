@@ -3,7 +3,6 @@
 
 #include <regex>
 
-#include <QGridLayout>
 #include <QLabel>
 #include <QVBoxLayout>
 
@@ -15,10 +14,8 @@
 
 void TabLink::init()
 {
-    auto* grid = new QGridLayout();
-    grid->setContentsMargins(20, 0, 0, 0);
+    auto* grid = createGrid();
     grid->setAlignment(Qt::AlignLeft);
-    grid->setVerticalSpacing(20);
 
     auto* srcLabel = new QLabel("Source MAC");
     srcLabel->setFixedWidth(120);

@@ -2,7 +2,6 @@
 #pragma once
 
 #include <QComboBox>
-#include <QGroupBox>
 #include <QLineEdit>
 #include <QRadioButton>
 #include <QWidget>
@@ -22,9 +21,8 @@ public:
     void fillWidgetValues(const std::map<std::string, std::string>&);
 
 private:
-    QGroupBox* boxIpVer;
-    QRadioButton* radioIpV4;
-    QRadioButton* radioIpV6;
+    QRadioButton* radioIPv4;
+    QRadioButton* radioIPv6;
 
     QLineEdit* ipSrc;
     QLineEdit* ipDst;
